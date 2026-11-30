@@ -1,0 +1,17 @@
+[package]
+name = "board-devnet-client"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.95"
+publish = false
+
+[dependencies]
+pda-message-board = { path = ".." }
+anchor-lang = "1.2.2"
+solana-keypair = "3"
+solana-message = "4"
+solana-rpc-client = "=4.2.2"
+solana-commitment-config = "3"
+solana-signer = "3"
+solana-transaction = "4"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
