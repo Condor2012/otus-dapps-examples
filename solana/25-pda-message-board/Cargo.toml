@@ -3,7 +3,7 @@ name = "pda-message-board"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.89"
-description = "Учебная Solana-программа: PDA-сообщения, CPI tips и LiteSVM-тестами"
+description = "Учебная Solana-программа: PDA-сообщения, CPI tips и LiteSVM-тесты"
 
 [lib]
 name = "pda_message_board"
