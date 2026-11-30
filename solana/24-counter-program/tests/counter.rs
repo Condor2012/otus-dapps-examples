@@ -70,7 +70,7 @@ fn initializes_and_increments_counter() {
     assert_eq!(state.authority, payer.pubkey());
 
     let increment = Instruction::new_with_bytes(
-        program_id(),
+        counter_program::id(),
         &instruction::Increment {}.data(),
         accounts::Increment {
             counter: counter.pubkey(),
@@ -89,7 +89,7 @@ fn rejects_wrong_authority_without_changing_state() {
     svm.airdrop(&stranger.pubkey(), 1_000_000_000).unwrap();
 
     let increment = Instruction::new_with_bytes(
-        program_id(),
+        counter_program::id(),
         &instruction::Increment {}.data(),
         accounts::Increment {
             counter: counter.pubkey(),
