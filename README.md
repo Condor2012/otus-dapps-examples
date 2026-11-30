@@ -1,37 +1,62 @@
 # otus-dapps-examples
 
-Примеры смарт-контрактов к курсу Otus **«DApps-Development»**.
+Практические примеры к занятиям 24–27 курса Otus **«DApps-Development»**: четыре небольших, но законченных смарт-контракта на Rust для Solana и NEAR.
 
-Автор занятий 24–27: написание и деплой смарт-контрактов на Rust в блокчейнах Solana и NEAR.
+Каждое занятие ведёт от модели платформы к коду, автоматическим тестам и самостоятельному деплою в devnet/testnet. Во всех каталогах есть русский README с инструкциями, инвариантами, заданием и типовыми ошибками.
 
-## Структура
+## Занятия
 
-| Занятие | Тема | Код |
-|---|---|---|
-| 24 | Смарт-контракт на Rust и деплой в Solana, часть 1 (PDA, CPI) | [`solana/24-invoice-program/`](solana/24-invoice-program/) |
-| 25 | Смарт-контракт на Rust и деплой в Solana, часть 2 (клиент, транзакции) | [`solana/25-invoice-client/`](solana/25-invoice-client/) |
-| 26 | Смарт-контракт на Rust и деплой в NEAR, часть 1 (NEAR SDK, persistent storage) | [`near/26-donation-contract/`](near/26-donation-contract/) |
-| 27 | Смарт-контракт на Rust и деплой в NEAR, часть 2 (storage staking, callbacks) | — |
+| № | Тема | Практический результат | Код |
+|---|---|---|---|
+| 24 | Solana: accounts, authority, Anchor | Счётчик, который изменяет только назначенный владелец | [`solana/24-counter-program/`](solana/24-counter-program/) |
+| 25 | Solana: PDA, seeds, CPI, close | Доска сообщений с редактированием, tips и удалением | [`solana/25-pda-message-board/`](solana/25-pda-message-board/) |
+| 26 | NEAR: account model, state, view/call | Изолированные статусы пользователей на `LookupMap` | [`near/26-status-contract/`](near/26-status-contract/) |
+| 27 | NEAR: deposits, promises, balances | Пожертвования с накоплением сумм и переводом beneficiary | [`near/27-donation-contract/`](near/27-donation-contract/) |
 
-## Запуск
+Рекомендуемый порядок — последовательный. Занятие 25 использует accounts и Anchor из занятия 24; занятие 27 опирается на состояние, окружение и sandbox из занятия 26.
 
-### Solana
+## Что проверяется автоматически
 
-```bash
-cd solana/24-invoice-program
-cargo build-sbf
+**Solana:** настоящая SBF-сборка программы и LiteSVM-транзакции. Тесты проверяют не только возвращаемую ошибку, но и состояние, PDA, балансы и закрытие account. Отдельные клиенты собирают те же instructions для devnet.
 
-cd ../25-invoice-client
-export ADMIN_KEYPAIR="12,34,56,..."
-cargo run   # требует запущенный solana-test-validator
-```
+**NEAR:** unit-тесты эмулируют VM context; sandbox-тесты собирают WASM, запускают локальную ноду, создают accounts, выполняют deploy и настоящие вызовы. В donation-тесте дополнительно сверяется баланс beneficiary.
 
-### NEAR
+Базовые команды внутри каждого занятия:
 
 ```bash
-cd near/26-donation-contract
-cargo test                                # unit + интеграционные тесты в sandbox
-cargo build --target wasm32-unknown-unknown --release
+cargo fmt --all -- --check
+cargo clippy --all-targets -- -D warnings
 ```
 
-⚠️ Все примеры рассчитаны на **devnet/testnet/localnet**. Никогда не храните приватные ключи в репозитории.
+Далее используйте README конкретного занятия: Solana требует `cargo build-sbf` перед `cargo test`, NEAR — `cargo near build non-reproducible-wasm` и отдельный sandbox-тест.
+
+## Подготовка инструментов
+
+- Rust с поддержкой edition 2024, `rustfmt` и `clippy`;
+- Solana CLI и Anchor CLI — <https://www.anchor-lang.com/docs/installation>;
+- `cargo-near`, `wasm32-unknown-unknown`, NEAR CLI — <https://docs.near.org/tools/sdk> и <https://docs.near.org/tools/near-cli>.
+
+В манифестах указаны минимальные и проверенные версии. `Cargo.lock` намеренно не публикуется: это учебные примеры, а не воспроизводимый релиз с зафиксированным dependency graph. При существенных обновлениях зависимостей повторяйте весь набор тестов.
+
+## Сетевые операции и безопасность
+
+Все сценарии рассчитаны на **LiteSVM, NEAR Sandbox, Solana devnet и NEAR testnet**. Реальный деплой не считается выполненным, пока CLI не вернул успешный результат и транзакция не проверена.
+
+- Не публикуйте private keys, seed phrases, wallet keypairs, `.env` и локальные credentials.
+- Храните ключи вне репозитория; не используйте учебные devnet/testnet-ключи для mainnet.
+- Не перезаписывайте существующий `~/.config/solana/id.json` и NEAR keychain.
+- Публичный `declare_id!` в Solana-примере не означает наличие соответствующего приватного program keypair: для своего деплоя используйте `anchor keys sync`, как описано в README.
+- Не выполняйте mainnet-операции на материалах этих занятий.
+
+## Структура репозитория
+
+```text
+solana/
+├── 24-counter-program/
+└── 25-pda-message-board/
+near/
+├── 26-status-contract/
+└── 27-donation-contract/
+```
+
+Сгенерированные `target`, SBF/WASM/ABI, lock-файлы, ключи и локальные настройки исключены через `.gitignore`.

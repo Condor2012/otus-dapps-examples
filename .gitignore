@@ -1,5 +1,29 @@
-/target
-/node_modules
-.anchor
-.DS_Store
-*.log
+# Rust and nested build directories
+**/target/
+**/.anchor/
+**/Cargo.lock
+
+# JavaScript tooling
+**/node_modules/
+
+# Wallets, local credentials and environment files
+**/.env
+**/.env.*
+**/*.keypair
+**/*keypair*.json
+**/id.json
+**/credentials*.json
+**/.near-credentials/
+
+# Generated Solana and NEAR artifacts
+**/*.so
+**/*.wasm
+**/*_abi.json
+**/*_abi.zst
+
+# Editor, OS and logs
+**/.DS_Store
+**/__MACOSX/
+**/*.log
+**/.idea/
+**/.vscode/
